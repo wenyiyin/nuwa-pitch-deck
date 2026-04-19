@@ -4,7 +4,8 @@ This folder is ready to deploy as a static website.
 
 Files:
 - `nuwa_pitch_deck_v1.html`: the published deck file
-- `nuwa_pitch_deck.html`: the original local deck file
+- `nuwa_pitch_deck.html`: redirect from the legacy direct URL to the published deck
+- `nuwa_pitch_deck_old.html`: archived previous deck
 - `index.html`: the website entry point for static hosts
 
 The images already use relative paths, so you can upload this whole folder directly.

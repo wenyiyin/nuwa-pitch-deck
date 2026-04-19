@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuwa — Pitch Deck</title>
+<script>
+  if (new URLSearchParams(window.location.search).has('export')) {
+    document.documentElement.classList.add('export-mode');
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1c1a17;
+    --ink-soft: #2a2622;
+    --paper: #f4efe4;
+    --paper-warm: #efe6d1;
+    --paper-muted: #d9cfb5;
+    --accent: #8b1a1a;
+    --accent-bright: #c75450;
+    --local: #1a6b8b;
+    --local-bright: #4a9dbf;
+    --serif: 'EB Garamond', 'Noto Serif SC', Georgia, serif;
+    --sans: 'Inter', -apple-system, system-ui, sans-serif;
+    --cjk: 'Noto Serif SC', 'Songti SC', SimSun, serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--sans);
+    background: #0a0908;
+    color: var(--paper);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    padding: 5vh 7vw;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: 8.6vh;
+    left: 7vw;
+    right: 7vw;
+    height: 0.5px;
+    pointer-events: none;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .slide.dark { background: var(--ink); color: var(--paper); }
+  .slide.paper { background: var(--paper); color: var(--ink); }
+  .slide.dark::before { background: rgba(244,239,228,0.18); }
+  .slide.paper::before { background: rgba(28,26,23,0.14); }
+
+  /* ========== PERSISTENT CHROME ========== */
+  .wordmark {
+    position: fixed;
+    top: 2.8vh;
+    left: 3.5vw;
+    font-family: var(--serif);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    z-index: 50;
+    mix-blend-mode: difference;
+    color: #fff;
+    opacity: 0.85;
+  }
+  .counter {
+    position: fixed;
+    bottom: 2.8vh;
+    right: 3.5vw;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    z-index: 50;
+    mix-blend-mode: difference;
+    color: #fff;
+    opacity: 0.7;
+    font-family: var(--sans);
+  }
+  .nav-dots {
+    position: fixed;
+    bottom: 3vh;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 50;
+    mix-blend-mode: difference;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .dot:hover { background: rgba(255,255,255,0.55); }
+  .dot.active { background: #fff; width: 22px; border-radius: 4px; }
+  .hint {
+    position: fixed;
+    bottom: 3vh;
+    left: 3.5vw;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    z-index: 50;
+    mix-blend-mode: difference;
+    color: #fff;
+    opacity: 0.45;
+    font-family: var(--sans);
+    transition: opacity 0.3s;
+  }
+
+  /* ========== REVEAL ANIMATIONS ========== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(28px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes drawLine {
+    from { stroke-dashoffset: var(--dash, 400); }
+    to   { stroke-dashoffset: 0; }
+  }
+  @keyframes growBar {
+    from { transform: scaleY(0); }
+    to   { transform: scaleY(1); }
+  }
+  @keyframes pulseDot {
+    0%   { opacity: 0; transform: scale(0.2); }
+    60%  { opacity: 1; transform: scale(1.25); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes cjkFade {
+    from { opacity: 0; transform: translateY(10px); letter-spacing: 12px; }
+    to   { opacity: 1; transform: translateY(0); letter-spacing: 8px; }
+  }
+
+  .slide [class*="r-"] { opacity: 0; }
+  .slide.active .r-1 { animation: fadeUp 0.8s 0.15s cubic-bezier(0.22,1,0.36,1) both; }
+  .slide.active .r-2 { animation: fadeUp 0.8s 0.35s cubic-bezier(0.22,1,0.36,1) both; }
+  .slide.active .r-3 { animation: fadeUp 0.8s 0.55s cubic-bezier(0.22,1,0.36,1) both; }
+  .slide.active .r-4 { animation: fadeUp 0.8s 0.75s cubic-bezier(0.22,1,0.36,1) both; }
+  .slide.active .r-5 { animation: fadeUp 0.8s 0.95s cubic-bezier(0.22,1,0.36,1) both; }
+  .slide.active .r-6 { animation: fadeUp 0.8s 1.15s cubic-bezier(0.22,1,0.36,1) both; }
+  .slide.active .r-7 { animation: fadeUp 0.8s 1.35s cubic-bezier(0.22,1,0.36,1) both; }
+
+  /* ========== SLIDE 1: HOOK ========== */
+  .slide-hook {
+    background: var(--ink);
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 6vw;
+    align-items: center;
+  }
+  .hook-top-rule {
+    display: none;
+  }
+  .hook-kicker {
+    font-size: clamp(10px, 0.85vw, 13px);
+    letter-spacing: 0.32em;
+    color: var(--accent-bright);
+    font-weight: 500;
+    margin-bottom: 2.8vh;
+  }
+  .hook-dateline {
+    position: absolute;
+    top: 3.1vh;
+    right: 3.5vw;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    opacity: 0.5;
+    color: var(--paper);
+  }
+  .hook-headline {
+    font-family: var(--serif);
+    font-size: clamp(32px, 4.8vw, 78px);
+    line-height: 1.02;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+  }
+  .hook-headline .em {
+    color: var(--accent-bright);
+    font-style: italic;
+  }
+  .hook-sub {
+    margin-top: 3.5vh;
+    font-size: clamp(13px, 1.1vw, 17px);
+    line-height: 1.6;
+    max-width: 32em;
+    color: rgba(244,239,228,0.72);
+  }
+  .tabloid {
+    background: var(--paper-warm);
+    color: var(--ink);
+    height: 72vh;
+    max-height: 620px;
+    padding: 2.8vh 1.8vw;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .tabloid::before {
+    content: '';
+    position: absolute;
+    top: 1vh; left: 1vh; right: 1vh; bottom: 1vh;
+    border: 0.5px solid rgba(28,26,23,0.15);
+    pointer-events: none;
+  }
+  .tabloid-masthead {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    font-weight: 500;
+    color: var(--accent);
+    border-bottom: 0.5px solid var(--accent);
+    padding-bottom: 1vh;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .tabloid-masthead .cjk { font-family: var(--cjk); letter-spacing: 0.08em; font-size: 14px; }
+  .tabloid-title {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-family: var(--cjk);
+    font-size: clamp(22px, 2.4vw, 38px);
+    letter-spacing: 8px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: auto;
+    padding: 3vh 0;
+  }
+  .slide.active .tabloid-title { animation: cjkFade 1.2s 0.5s both; }
+  .tabloid-caption {
+    font-size: 11px;
+    font-style: italic;
+    color: #6b4a28;
+    border-top: 0.5px solid rgba(28,26,23,0.2);
+    padding-top: 1.2vh;
+    line-height: 1.5;
+  }
+  .tabloid-date {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-family: var(--cjk);
+    font-size: 13px;
+    letter-spacing: 3px;
+    opacity: 0.5;
+    position: absolute;
+    top: 6vh;
+    left: 1.2vw;
+  }
+  .tabloid-imgframe {
+    flex: 1;
+    overflow: hidden;
+    background: #fff;
+    margin: 1vh 0;
+    border: 0.5px solid rgba(28,26,23,0.15);
+    position: relative;
+    min-height: 0;
+  }
+  .tabloid-imgframe img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center top;
+    display: block;
+  }
+  .slide.active .tabloid-imgframe {
+    animation: fadeIn 1.4s 0.4s both;
+  }
+  .source-img-wrap {
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    background: #fff;
+    border: 0.5px solid rgba(28,26,23,0.15);
+    margin-bottom: 1.5vh;
+    position: relative;
+  }
+  .source-img-wrap img {
+    width: 100%;
+    height: 100%;
+    /*object-fit: cover;*/
+    display: block;
+  }
+  .source-img-wrap.portrait img {
+    object-position: center top;
+  }
+  .composition-panel {
+    background: #fff;
+    border: 0.5px solid rgba(28,26,23,0.12);
+    padding: 1.8vh 1.6vw;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 2vw;
+    align-items: center;
+  }
+  .composition-panel .chart-wrap {
+    aspect-ratio: 3/4;
+    max-height: 22vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .composition-panel .chart-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .composition-panel .text .ctitle {
+    font-family: var(--serif);
+    font-size: clamp(14px, 1.2vw, 20px);
+    font-weight: 500;
+    margin-bottom: 1.2vh;
+  }
+  .composition-panel .text .ctitle .cjk { font-family: var(--cjk); margin-right: 6px; color: var(--accent); }
+  .composition-panel .text .cbody {
+    font-size: clamp(12px, 0.95vw, 15px);
+    line-height: 1.55;
+    color: #555;
+  }
+  .composition-panel .text .cbody strong { color: var(--ink); font-weight: 500; }
+  .prev-card-img {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--paper-warm);
+    border: 0.5px solid rgba(0,0,0,0.1);
+  }
+  .prev-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  /* ========== SLIDE 2: WHAT'S MISSING ========== */
+  .slide-missing {
+    background: var(--ink);
+    justify-content: center;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(24px, 1.6vw, 26px);
+    font-weight: 400;
+    opacity: 0.6;
+    margin-bottom: 4vh;
+    letter-spacing: 0.01em;
+  }
+  .section-title::before {
+    content: '— ';
+    color: var(--accent-bright);
+    font-style: normal;
+  }
+  .quote-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5vw;
+    margin-bottom: 5vh;
+  }
+  .quote-block {
+    border-left: 2px solid var(--accent);
+    padding-left: 2vw;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .quote-mark {
+    font-family: var(--serif);
+    font-size: clamp(50px, 6vw, 96px);
+    line-height: 0.6;
+    color: var(--accent-bright);
+    position: absolute;
+    top: -0.4vh;
+    left: 1.8vw;
+    opacity: 0.35;
+    font-weight: 500;
+  }
+  .quote-text {
+    font-family: var(--serif);
+    font-size: clamp(16px, 1.5vw, 24px);
+    line-height: 1.45;
+    font-weight: 400;
+    font-style: italic;
+    position: relative;
+    z-index: 1;
+    padding-top: 1vh;
+    text-align: justify;
+    text-wrap: pretty;
+    hanging-punctuation: first;
+    flex: 1;
+  }
+  .quote-text strong {
+    font-weight: 500;
+    color: var(--accent-bright);
+    font-style: italic;
+  }
+  .quote-text .missing-women {
+    color: var(--paper);
+    background: linear-gradient(180deg, transparent 58%, rgba(199,84,80,0.22) 58%);
+    padding: 0 0.08em;
+  }
+  .quote-text .ell {
+    opacity: 0.55;
+    font-style: normal;
+    letter-spacing: 0.12em;
+    margin: 0 0.15em;
+  }
+  .quote-attr {
+    font-size: clamp(11px, 0.85vw, 13px);
+    letter-spacing: 0.14em;
+    margin-top: 2.5vh;
+    color: rgba(244,239,228,0.55);
+    font-weight: 500;
+  }
+  .quote-attr .work { font-style: italic; opacity: 0.7; font-weight: 400; letter-spacing: 0.04em; display: block; margin-top: 0.4vh; }
+  .missing-frame {
+    font-family: var(--serif);
+    font-size: clamp(20px, 2.2vw, 36px);
+    line-height: 1.25;
+    font-weight: 500;
+    max-width: 22em;
+  }
+  .missing-frame .hl { color: var(--accent-bright); font-style: italic; }
+
+  /* ========== SLIDE 3: AIMS ========== */
+  .slide-aims {
+    background: var(--ink);
+    justify-content: center;
+  }
+  .aims-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6vh;
+    align-items: stretch;
+  }
+  .aims-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2vw;
+    margin-top: 1vh;
+  }
+  .aim-card {
+    border-top: 2px solid rgba(244,239,228,0.18);
+    padding: 1.3vh 1vw 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7vh;
+    align-items: start;
+  }
+  .aim-num {
+    font-family: var(--serif);
+    font-size: clamp(28px, 3vw, 46px);
+    font-weight: 500;
+    color: var(--accent-bright);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .aim-right {}
+  .aim-title {
+    font-family: var(--serif);
+    font-size: clamp(20px, 1.3vw, 21px);
+    font-weight: 500;
+    line-height: 1.15;
+    margin-bottom: 0.5vh;
+    letter-spacing: -0.005em;
+  }
+  .aim-body {
+    font-size: clamp(16px, 0.85vw, 14px);
+    line-height: 1.5;
+    color: rgba(244,239,228,0.65);
+    max-width: none;
+  }
+  .aims-side {
+    width: min(58vw, 560px);
+    margin: 1vh auto 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7vw;
+    align-items: start;
+  }
+  .aims-side-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25vh;
+  }
+  .aims-side-img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 0.5px solid rgba(244,239,228,0.2);
+    background: rgba(244,239,228,0.04);
+    aspect-ratio: 1.5 / 1;
+    max-height: 40vh;
+  }
+  .aims-side-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center center;
+    display: block;
+    filter: brightness(0.92) contrast(1.05);
+  }
+  .aims-side-caption {
+    width: 100%;
+    margin-top: 0.25vh;
+    font-size: 11px;
+    color: rgba(244,239,228,0.5);
+    line-height: 1.5;
+    font-style: italic;
+    text-align: center;
+  }
+  .aims-side-caption .src { color: var(--accent-bright); font-style: normal; font-weight: 500; }
+
+  /* ========== SLIDE 4: HOW IT WORKS ========== */
+  .slide-how {
+    background: var(--paper);
+    color: var(--ink);
+    padding-top: 8.2vh;
+    padding-bottom: 2.8vh;
+  }
+  .slide-how::before { display: none; }
+  .how-title {
+    font-family: var(--serif);
+    font-size: clamp(20px, 1.8vw, 30px);
+    font-weight: 500;
+    margin-bottom: 5vh;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+  .how-title::before { content: '— '; color: var(--accent); font-style: normal; }
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 1.2vw;
+    margin-bottom: 5vh;
+  }
+  .pipe-step {
+    flex: 1;
+    background: var(--paper-warm);
+    border: 0.5px solid rgba(28,26,23,0.15);
+    padding: 1.6vh 1.2vw;
+    text-align: center;
+    position: relative;
+  }
+  .pipe-step .num {
+    font-size: 14px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 0.6vh;
+  }
+  .pipe-step .lbl {
+    font-family: var(--serif);
+    font-size: clamp(20px, 1.1vw, 18px);
+    font-weight: 500;
+  }
+  .pipe-arrow {
+    color: var(--accent);
+    font-size: 18px;
+    opacity: 0.6;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.4vw;
+    margin-bottom: 3vh;
+  }
+  .slide-how .source-card {
+    padding: 1.7vh 1.25vw;
+  }
+  .slide-how .source-head {
+    padding-bottom: 1vh;
+    margin-bottom: 1.2vh;
+  }
+  .slide-how .source-name {
+    font-size: clamp(15px, 1.05vw, 18px);
+  }
+  .slide-how .source-tag {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  .slide-how .source-img-wrap {
+    aspect-ratio: 4 / 2.5;
+    margin-bottom: 1vh;
+  }
+  .slide-how .voice-chip {
+    font-size: 13px;
+    padding: 3px 8px;
+  }
+  .source-card {
+    background: #fff;
+    border: 0.5px solid rgba(28,26,23,0.12);
+    padding: 2.2vh 1.6vw;
+    position: relative;
+    overflow: hidden;
+  }
+  .source-card.local { border-left: 3px solid var(--local); }
+  .source-card.local.source-img-wrap img {
+    object-fit: contain;    
+    object-position: center;
+   }
+  .source-card.central { border-left: 3px solid var(--accent); }
+  .source-card.central.source-img-wrap img {
+    object-fit: cover;
+    aspect-ratio: 1.5/1;
+    object-position: center;
+   }
+  .source-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 1.4vh;
+    border-bottom: 0.5px solid rgba(28,26,23,0.12);
+    margin-bottom: 1.8vh;
+  }
+  .source-name {
+    font-family: var(--serif);
+    font-size: clamp(16px, 1.2vw, 20px);
+    font-weight: 500;
+  }
+  .source-name .cjk { font-family: var(--cjk); margin-right: 8px; }
+  .source-tag {
+    font-size: 14x;
+    letter-spacing: 0.18em;
+    padding: 3px 8px;
+    font-weight: 500;
+  }
+  .source-tag.local { background: rgba(26,107,139,0.14); color: var(--local); }
+  .source-tag.central { background: rgba(139,26,26,0.12); color: var(--accent); }
+  .source-excerpt {
+    font-family: var(--cjk);
+    font-size: clamp(13px, 1.1vw, 17px);
+    line-height: 1.9;
+    color: #3a3330;
+    margin-bottom: 1.6vh;
+  }
+  .source-voice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .voice-chip {
+    font-size: 15px;
+    padding: 4px 10px;
+    background: #f2ede0;
+    color: #3a3330;
+    letter-spacing: 0.03em;
+    border-radius: 2px;
+  }
+  .compare-bars {
+    background: #fff;
+    border: 0.5px solid rgba(28,26,23,0.12);
+    padding: 2vh 2vw;
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 3vw;
+    align-items: center;
+  }
+  .compare-bars .lbl {
+    font-size: 11px;
+    color: #6b6560;
+    letter-spacing: 0.08em;
+  }
+  .compare-bars .lbl strong {
+    font-weight: 500;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 15px;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .bar-rows { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 12px; font-size: 11px; }
+  .bar-row .key { width: 7em; color: #555; }
+  .bar-track { flex: 1; height: 10px; background: #f2ede0; position: relative; }
+  .bar-fill { height: 100%; transform-origin: left; }
+  .bar-fill.local { background: var(--local); }
+  .bar-fill.central { background: var(--accent); }
+  .slide.active .bar-fill { animation: growBar 0.9s 1.5s cubic-bezier(0.22,1,0.36,1) both; transform: scaleX(1); }
+  .bar-row .val { width: 3em; text-align: right; color: #333; font-weight: 500; }
+
+  /* ========== SLIDE 5: TWO EVENTS ========== */
+  .slide-empirical {
+    background: var(--ink);
+    justify-content: center;
+  }
+  .empirical-layout {
+    margin-top: 2vh;
+  }
+  .timeline-bar {
+    position: relative;
+    height: 4px;
+    background: rgba(244,239,228,0.15);
+    margin: 0 3vw;
+    border-radius: 2px;
+  }
+  .timeline-bar .fill {
+    position: absolute;
+    height: 100%;
+    background: rgba(244,239,228,0.35);
+    border-radius: 2px;
+    top: 0;
+  }
+  .timeline-endpoints {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 1.5vw;
+    margin-top: 1vh;
+  }
+  .timeline-endpoints span {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(244,239,228,0.45);
+  }
+  .events-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5vw;
+    margin: 4vh 0 3vh 0;
+  }
+  .event-card {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 1.8vw;
+    align-items: start;
+  }
+  .event-thumb {
+    aspect-ratio: 1/1.1;
+    overflow: hidden;
+    border: 0.5px solid rgba(244,239,228,0.2);
+    position: relative;
+  }
+  .event-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+  .event-thumb .year-badge {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(28,26,23,0.88);
+    padding: 5px 0;
+    text-align: center;
+    font-family: var(--serif);
+    font-size: clamp(18px, 1.6vw, 26px);
+    font-weight: 500;
+    color: var(--accent-bright);
+    letter-spacing: 0.04em;
+  }
+  .event-info {}
+  .event-kicker {
+    font-size: 10px;
+    letter-spacing: 0.26em;
+    color: var(--accent-bright);
+    font-weight: 500;
+    margin-bottom: 1.2vh;
+  }
+  .event-name {
+    font-family: var(--serif);
+    font-size: clamp(18px, 1.6vw, 26px);
+    font-weight: 500;
+    line-height: 1.18;
+    margin-bottom: 1.5vh;
+  }
+  .event-body {
+    font-size: clamp(12px, 0.9vw, 14px);
+    line-height: 1.6;
+    color: rgba(244,239,228,0.65);
+  }
+  .event-body strong { color: var(--paper); font-weight: 500; }
+  .event-connector {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 2.5vh 3vw 0;
+    min-height: 12px;
+  }
+  .event-connector .line {
+    flex: 1;
+    height: 1.5px;
+    background: rgba(244,239,228,0.35);
+  }
+  .event-connector .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-bright);
+    margin: 0 1.5vw;
+    flex-shrink: 0;
+  }
+  .event-connector .dot.secondary {
+    background: rgba(244,239,228,0.55);
+    width: 8px;
+    height: 8px;
+  }
+  .outcomes-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2vw;
+    align-items: center;
+    margin-top: 3vh;
+  }
+  .outcome-box {
+    background: var(--ink-soft);
+    border: 0.5px solid rgba(244,239,228,0.12);
+    padding: 2vh 1.4vw;
+    text-align: center;
+  }
+  .outcome-box .lbl {
+    font-size: 14px;
+    letter-spacing: 0.22em;
+    color: var(--accent-bright);
+    margin-bottom: 1vh;
+    font-weight: 500;
+  }
+  .outcome-box .nm {
+    font-family: var(--serif);
+    font-size: clamp(18px, 1.35vw, 24px);
+    font-weight: 500;
+  }
+  /* ========== SLIDE 6: PLATFORM ========== */
+  .slide-platform {
+    background: var(--paper);
+    color: var(--ink);
+    padding-top: 6.8vh;
+    padding-bottom: 4.2vh;
+  }
+  .slide-platform::before { display: none; }
+  .plat-title {
+    font-family: var(--serif);
+    font-size: clamp(20px, 1.8vw, 30px);
+    font-weight: 500;
+    font-style: italic;
+    margin-bottom: 3vh;
+    color: var(--ink-soft);
+  }
+  .plat-title::before { content: '— '; color: var(--accent); font-style: normal; }
+  .browser {
+    background: #fafaf6;
+    border-radius: 6px;
+    border: 0.5px solid rgba(0,0,0,0.12);
+    overflow: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(28,26,23,0.12);
+    transform: scale(0.94);
+    transform-origin: top center;
+  }
+  .chrome {
+    background: #ece9e2;
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 0.5px solid rgba(0,0,0,0.08);
+  }
+  .chrome .dots-traffic { display: flex; gap: 6px; }
+  .chrome .dots-traffic div { width: 11px; height: 11px; border-radius: 50%; }
+  .chrome .dots-traffic .r { background: #ff5f57; }
+  .chrome .dots-traffic .y { background: #febc2e; }
+  .chrome .dots-traffic .g { background: #28c840; }
+  .chrome .url {
+    flex: 1;
+    background: #fff;
+    border-radius: 4px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: #666;
+    margin-left: 8px;
+  }
+  .plat-header {
+    padding: 14px 24px;
+    border-bottom: 0.5px solid rgba(0,0,0,0.08);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    background: #fff;
+  }
+  .plat-brand {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+  }
+  .plat-brand .cjk { color: var(--accent); font-family: var(--cjk); margin-left: 6px; }
+  .plat-sub { font-size: 12px; color: #888; margin-top: 2px; }
+  .plat-nav { display: flex; gap: 22px; font-size: 13px; color: #777; }
+  .plat-nav .on { color: var(--ink); border-bottom: 2px solid var(--accent); padding-bottom: 3px; }
+  .plat-body {
+    display: grid;
+    grid-template-columns: 172px minmax(0, 1fr) 210px;
+    flex: 1;
+    min-height: 0;
+  }
+  .plat-filters {
+    padding: 18px 18px;
+    border-right: 0.5px solid rgba(0,0,0,0.08);
+    font-size: 13px;
+    background: #fff;
+  }
+  .filter-head {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: #999;
+    margin-bottom: 20px;
+  }
+  .filter-group { margin-bottom: 22px; }
+  .filter-group .k { color: #1c1a17; margin-bottom: 8px; font-size: 14px; font-weight: 500; }
+  .slider-track { height: 4px; background: #ddd; border-radius: 2px; position: relative; margin: 0 2px; }
+  .slider-fill { position: absolute; left: 18%; right: 30%; height: 100%; background: var(--accent); border-radius: 2px; }
+  .slider-range { display: flex; justify-content: space-between; font-size: 13px; color: #999; margin-top: 6px; }
+  .legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--ink); font-size: 13px; }
+  .legend-swatch { width: 11px; height: 11px; border-radius: 2px; }
+  .topic-item { padding-left: 11px; margin-bottom: 6px; color: #999; font-size: 13px; }
+  .topic-item.on { color: var(--ink); border-left: 3px solid var(--accent); padding-left: 8px; font-weight: 500; }
+  .plat-center {
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    background: #fafaf5;
+  }
+  .panel {
+    background: #fff;
+    border: 0.5px solid rgba(0,0,0,0.08);
+    border-radius: 4px;
+    padding: 14px 16px;
+    min-height: 0;
+  }
+  .panel-title {
+    font-size: 12px;
+    color: #555;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+  .panel-sub {
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 8px;
+  }
+  .plat-map { flex: 1.3; display: flex; flex-direction: column; }
+  .plat-map svg { width: 100%; flex: 1; min-height: 0; }
+  .plat-chart { flex: 0.85; display: flex; flex-direction: column; }
+  .plat-chart svg { width: 100%; flex: 1; min-height: 0; }
+  .plat-chart .chart-legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 6px;
+    font-size: 10px;
+    color: #777;
+  }
+  .plat-chart .chart-legend .leg {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .plat-chart .chart-legend .swatch {
+    width: 14px;
+    height: 2px;
+    border-radius: 1px;
+  }
+  .plat-chart .chart-legend .swatch.dashed {
+    background: repeating-linear-gradient(90deg, var(--local) 0 4px, transparent 4px 7px);
+    height: 2px;
+  }
+  .slide.active .map-dot-outer {
+    animation: pulseDot 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .slide.active .map-dot-inner {
+    animation: pulseDot 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .slide.active .chart-line {
+    stroke-dasharray: 500;
+    animation: drawLine 1.2s 1.6s cubic-bezier(0.22,1,0.36,1) both;
+    --dash: 500;
+  }
+  .plat-preview {
+    padding: 16px 14px;
+    border-left: 0.5px solid rgba(0,0,0,0.08);
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .prev-head { font-size: 11px; letter-spacing: 0.15em; color: #999; }
+  .prev-card {
+    background: var(--paper-warm);
+    padding: 12px 10px;
+    min-height: 130px;
+    display: flex;
+    flex-direction: column;
+  }
+  .prev-masthead { font-family: var(--cjk); font-size: 12px; font-weight: 500; color: var(--accent); margin-bottom: 6px; }
+  .prev-vert {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-family: var(--cjk);
+    font-size: 15px;
+    letter-spacing: 3px;
+    margin: auto;
+    padding: 6px 0;
+  }
+  .prev-meta { font-size: 12px; line-height: 1.5; }
+  .prev-meta .nm { font-weight: 500; }
+  .prev-meta .sub { color: #777; margin-top: 1px; }
+  .prev-stats { font-size: 12px; line-height: 1.6; border-top: 0.5px solid rgba(0,0,0,0.08); padding-top: 9px; }
+  .prev-stats .on { color: var(--ink); }
+  .prev-stats .off { color: #999; }
+  .prev-btn {
+    margin-top: auto;
+    padding: 9px 10px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 12px;
+    text-align: center;
+    border-radius: 2px;
+    letter-spacing: 0.03em;
+  }
+
+  /* ========== SLIDE 7: WHY US ========== */
+  .slide-team {
+    background: var(--ink);
+    justify-content: center;
+    text-align: center;
+    align-items: center;
+  }
+  .team-content { max-width: 1100px; margin: 0 auto; width: 100%; }
+  .team-kicker {
+    font-size: clamp(20px, 0.85vw, 13px);
+    letter-spacing: 0.32em;
+    color: var(--accent-bright);
+    font-weight: 500;
+    margin-bottom: 4vh;
+  }
+  .equation {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 1.8vw;
+    align-items: stretch;
+    margin-bottom: 5vh;
+  }
+  .eq-card {
+    padding: 3vh 1.6vw;
+    border: 0.5px solid rgba(244,239,228,0.18);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4vh;
+  }
+  .eq-card .idx {
+    font-family: var(--serif);
+    font-size: clamp(24px, 2.4vw, 38px);
+    color: var(--accent-bright);
+    font-weight: 500;
+    line-height: 1;
+  }
+  .eq-card .lbl {
+    font-family: var(--serif);
+    font-size: clamp(18px, 1.4vw, 22px);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .eq-card .body {
+    font-size: clamp(16px, 0.95vw, 15px);
+    line-height: 1.55;
+    color: rgba(244,239,228,0.65);
+  }
+  .eq-op {
+    font-family: var(--serif);
+    font-size: clamp(32px, 3.2vw, 54px);
+    color: var(--accent-bright);
+    align-self: center;
+    font-weight: 400;
+    line-height: 1;
+  }
+  .team-result {
+    font-family: var(--serif);
+    font-size: clamp(20px, 2.2vw, 36px);
+    line-height: 1.25;
+    font-weight: 500;
+    max-width: 28em;
+    margin: 0 auto;
+    letter-spacing: -0.005em;
+  }
+  .team-result .hl { color: var(--accent-bright); font-style: italic; }
+  .team-names {
+    margin-top: 5vh;
+    display: flex;
+    justify-content: center;
+    gap: 2.5vw;
+    font-family: var(--serif);
+    font-size: clamp(16px, 1.35vw, 22px);
+    color: rgba(244,239,228,0.8);
+  }
+  .team-names .aff {
+    font-size: clamp(10px, 0.8vw, 12px);
+    letter-spacing: 0.2em;
+    color: rgba(244,239,228,0.45);
+    text-transform: uppercase;
+    display: block;
+    margin-top: 4px;
+    font-family: var(--sans);
+  }
+
+  /* ========== EXPORT / PRINT ========== */
+  @page {
+    size: 13.333in 7.5in;
+    margin: 0;
+  }
+  html.export-mode,
+  html.export-mode body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+  html.export-mode .deck {
+    width: auto;
+    height: auto;
+    overflow: visible;
+  }
+  html.export-mode .slide {
+    position: relative;
+    inset: auto;
+    width: 13.333in;
+    height: 7.5in;
+    margin: 0 auto;
+    opacity: 1;
+    pointer-events: auto;
+    page-break-after: always;
+    break-after: page;
+    transition: none;
+    overflow: hidden;
+  }
+  html.export-mode .slide:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  html.export-mode .slide [class*="r-"] {
+    opacity: 1;
+    animation: none !important;
+    transform: none !important;
+  }
+  html.export-mode .wordmark,
+  html.export-mode .counter,
+  html.export-mode .nav-dots,
+  html.export-mode .hint {
+    display: none !important;
+  }
+
+  /* ========== RESPONSIVE ========== */
+  @media (max-aspect-ratio: 4/3) {
+    .slide { padding: 6vh 6vw; }
+    .slide-hook { grid-template-columns: 1fr; gap: 4vh; }
+    .tabloid { height: 36vh; }
+    .quote-grid, .compare-grid { grid-template-columns: 1fr; gap: 3vh; }
+    .aims-layout { grid-template-columns: 1fr; }
+    .aims-side { display: none; }
+    .events-grid { grid-template-columns: 1fr; gap: 3vh; }
+    .event-card { grid-template-columns: 100px 1fr; }
+    .equation { grid-template-columns: 1fr; gap: 2vh; }
+    .equation { grid-template-columns: 1fr; }
+    .plat-body { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ============== SLIDE 1: HOOK ============== -->
+  <section class="slide slide-hook active dark" data-slide="1">
+    <div class="hook-top-rule r-1"></div>
+
+    <div>
+      <div class="hook-kicker r-1">PITCH &nbsp;·&nbsp; BROWN MAGIC GRANT</div>
+      <div class="hook-headline r-2">
+        Same page.<br/>
+        Two voices on<br/>
+        birth control.<br/>
+        <span class="em">Only one survives.</span>
+      </div>
+      <div class="hook-sub r-3">
+        Which voices do modern archives, search, and AI inherit from Republican-era China — and which do they quietly leave behind?
+      </div>
+    </div>
+
+    <div class="tabloid r-2">
+      <div class="tabloid-masthead">
+        <span><span class="cjk">晶報</span> &nbsp; JINGBAO &nbsp; (CRYSTAL)</span>
+        <span>SHANGHAI · 1933</span>
+      </div>
+      <div class="tabloid-imgframe">
+        <img src="jingbao-page.png" alt="Jingbao tabloid page, 1933, showing the birth control debate"/>
+      </div>
+      <div class="tabloid-caption">
+        "節制生育的兩派主張" — Two schools of thought on birth control. Men framed it as national decline; women framed it as their own daily burden. Same page.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== SLIDE 2: WHAT'S MISSING ============== -->
+  <section class="slide slide-missing dark" data-slide="2">
+    <div class="section-title r-1">What's missing from literature and scholarship</div>
+
+    <div class="quote-grid">
+      <div class="quote-block r-2">
+        <div class="quote-mark">"</div>
+        <div class="quote-text">
+          A striking feature <span class="ell">...</span> is the <strong>scarcity of evidence about print media</strong>: newspapers and periodicals. <span class="ell">...</span> when it comes to the impact on outcomes such as education, health, crime, or <strong>family choices</strong>, most of the available evidence concerns the entertainment media — television, movies, and internet.
+        </div>
+        <div class="quote-attr">
+          DELLAVIGNA &amp; LA FERRARA
+          <span class="work">Economics and Social Impacts of the Media</span>
+        </div>
+      </div>
+
+      <div class="quote-block r-3">
+        <div class="quote-mark">"</div>
+        <div class="quote-text">
+          A keyword search for 'woman' or 'women' in the JCB (John Carter Brown Library) catalog, for example, will return only hundreds of items <span class="ell">...</span> <span class="missing-women">Even these two extraordinary women (Mary Wollstonecraft and Sor Juana) are quieted</span>, not because we haven't collected examples of their work <strong>but because of the way that work was cataloged and the way the search sorts it</strong>.
+        </div>
+        <div class="quote-attr">
+          KARIN WULF
+          <span class="work">Archival Shouting</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="missing-frame r-4">
+      Nuwa asks: <span class="hl">whose stories survive the archive</span> — and whose vanish from how we search it?
+    </div>
+  </section>
+
+  <!-- ============== SLIDE 3: AIMS ============== -->
+  <section class="slide slide-aims dark" data-slide="3">
+    <div class="section-title r-1">Three aims</div>
+
+    <div class="aims-layout">
+      <div class="aims-grid">
+        <div class="aim-card r-2">
+          <div class="aim-num">01</div>
+          <div class="aim-right">
+            <div class="aim-title">Measure representation</div>
+            <div class="aim-body">
+              How often were women represented — in marriage, fertility, labor, schooling, public life — across places and years from 1911 to 1949?
+            </div>
+          </div>
+        </div>
+
+        <div class="aim-card r-3">
+          <div class="aim-num">02</div>
+          <div class="aim-right">
+            <div class="aim-title">Compare source layers</div>
+            <div class="aim-body">
+              Did decentralized tabloids and local documents tell different stories than centralized newspapers with national reach?
+            </div>
+          </div>
+        </div>
+
+        <div class="aim-card r-4">
+          <div class="aim-num">03</div>
+          <div class="aim-right">
+            <div class="aim-title">Link to outcomes</div>
+            <div class="aim-body">
+              Were these narrative environments associated with marriage, fertility, and women's work — in the Republican era, and in measurable echoes today?
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="aims-side r-5">
+        <div class="aims-side-item">
+          <div class="aims-side-img">
+            <img src="shenbao-page.png" alt="Shenbao front page, Shanghai, March 1934"/>
+          </div>
+          <div class="aims-side-caption">
+            <span class="src">申報</span> Shenbao, 1934
+          </div>
+        </div>
+        <div class="aims-side-item">
+          <div class="aims-side-img">
+            <img src="marriage.png" alt="Republican-era wedding photograph"/>
+          </div>
+          <div class="aims-side-caption">
+            Republican-era marriage
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== SLIDE 4: HOW IT WORKS ============== -->
+  <section class="slide slide-how paper" data-slide="4">
+    <div class="how-title r-1">From tabloid page to place-year dataset</div>
+
+    <div class="pipeline">
+      <div class="pipe-step r-2"><div class="num">01</div><div class="lbl">Scan</div></div>
+      <div class="pipe-arrow r-2">→</div>
+      <div class="pipe-step r-2"><div class="num">02</div><div class="lbl">OCR + clean</div></div>
+      <div class="pipe-arrow r-2">→</div>
+      <div class="pipe-step r-3"><div class="num">03</div><div class="lbl">LLM extract</div></div>
+      <div class="pipe-arrow r-3">→</div>
+      <div class="pipe-step r-3"><div class="num">04</div><div class="lbl">Human validate</div></div>
+      <div class="pipe-arrow r-3">→</div>
+      <div class="pipe-step r-4"><div class="num">05</div><div class="lbl">Place-year panel</div></div>
+    </div>
+
+    <div class="compare-grid">
+      <div class="source-card local r-5">
+        <div class="source-head">
+          <div class="source-name"><span class="cjk">晶報</span>Jingbao (Crystal)</div>
+          <div class="source-tag local">LOCAL TABLOID</div>
+        </div>
+        <div class="source-img-wrap portrait">
+          <img src="jingbao-page.png" alt="Jingbao page, 1933, birth control debate"/>
+        </div>
+        <div class="source-voice">
+          <span class="voice-chip">Women authors</span>
+          <span class="voice-chip">Everyday burden</span>
+          <span class="voice-chip">Household frame</span>
+        </div>
+      </div>
+
+      <div class="source-card central r-5">
+        <div class="source-head">
+          <div class="source-name"><span class="cjk">中央日報</span>Central Daily News</div>
+          <div class="source-tag central">CENTRALIZED PRESS</div>
+        </div>
+        <div class="source-img-wrap">
+          <img src="zhongyang-funv.png" alt="Central Daily News, Women's Weekly supplement, 1936"/>
+        </div>
+        <div class="source-voice">
+          <span class="voice-chip">Party-aligned voice</span>
+          <span class="voice-chip">Policy framing</span>
+          <span class="voice-chip">National reach</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== SLIDE 5: TWO EVENTS ============== -->
+  <section class="slide slide-empirical dark" data-slide="5">
+    <div class="section-title r-1">Two events</div>
+
+    <div class="empirical-layout">
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; margin-bottom: 1.6vh;">
+        <div class="r-2" style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+          <div style="width: 48%; overflow: hidden; border: 0.5px solid rgba(244,239,228,0.2); aspect-ratio: 1/1; margin-bottom: 1.5vh;">
+            <img src="civiccode.png" alt="Civil Code" style="width: 100%; height: 100%; object-fit: cover; object-position: right top; max-height: 50vh; display: block;"/>
+          </div>
+          <div style="font-size: 10px; letter-spacing: 0.26em; color: var(--accent-bright); font-weight: 500; margin-bottom: 0.6vh;">PRIMARY EVENT</div>
+          <div style="font-family: var(--serif); font-size: clamp(17px, 1.45vw, 24px); font-weight: 500; line-height: 1.15; margin-bottom: 0.5vh;">Civil Code:<br/>Family &amp; Inheritance</div>
+          <div style="font-family: var(--serif); font-size: clamp(15px, 1.25vw, 22px); color: var(--accent-bright);">1931</div>
+        </div>
+
+
+        <div class="r-3" style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+          <div style="width: 48%; overflow: hidden; border: 0.5px solid rgba(244,239,228,0.2); aspect-ratio: 1/1; margin-bottom: 1.5vh;">
+            <img src="newlife.jpg" alt="New Life Movement" style="width: 100%; height: 100%; object-fit: cover; max-height: 50vh; object-position: left; display: block;"/>
+          </div>
+          <div style="font-size: 10px; letter-spacing: 0.26em; color: rgba(244,239,228,0.55); font-weight: 500; margin-bottom: 0.6vh;">SECONDARY EVENT</div>
+          <div style="font-family: var(--serif); font-size: clamp(17px, 1.45vw, 24px); font-weight: 500; line-height: 1.15; margin-bottom: 0.5vh;">New Life<br/>Movement</div>
+          <div style="font-family: var(--serif); font-size: clamp(15px, 1.25vw, 22px); color: rgba(244,239,228,0.6);">1934</div>
+        </div>
+      </div>
+        
+      <div class="event-connector r4">
+        <div class="line"></div>
+        <div class="dot"></div>
+        <div class="line" style="flex: 0.3;"></div>
+        <div class="dot secondary"></div>
+        <div class="line"></div>
+      </div>
+      <div class="timeline-endpoints r4">
+        <span>1911 · REPUBLIC</span>
+        <span>1949</span>
+      </div>
+
+      <div class="outcomes-row">
+        <div class="outcome-box r-5">
+          <div class="lbl">OUTCOME · 01</div>
+          <div class="nm">Marriage &amp; households</div>
+        </div>
+        <div class="outcome-box r-5">
+          <div class="lbl">OUTCOME · 02</div>
+          <div class="nm">Fertility &amp; births</div>
+        </div>
+        <div class="outcome-box r-6">
+          <div class="lbl">OUTCOME · 03</div>
+          <div class="nm">Women's work</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== SLIDE 6: PLATFORM ============== -->
+  <section class="slide slide-platform paper" data-slide="6">
+    <div class="plat-title r-1">A public tool for moving between measure and source</div>
+
+    <div class="browser r-2">
+      <div class="chrome">
+        <div class="dots-traffic"><div class="r"></div><div class="y"></div><div class="g"></div></div>
+        <div class="url">nuwa.stanford.edu / explore</div>
+      </div>
+
+      <div class="plat-header">
+        <div>
+          <div class="plat-brand">Nüwa <span class="cjk">女媧</span></div>
+          <div class="plat-sub">Women, media &amp; social change in Republican-era China</div>
+        </div>
+        <div class="plat-nav">
+          <div class="on">Explore</div><div>Methods</div><div>Sources</div><div>About</div>
+        </div>
+      </div>
+
+      <div class="plat-body">
+        <!-- FILTER COLUMN: fully inline to avoid CSS cascade issues -->
+        <div style="padding: 18px 18px; border-right: 0.5px solid rgba(0,0,0,0.08); font-size: 13px; background: #fff; overflow: visible;">
+          <div style="font-size: 12px; letter-spacing: 0.18em; color: #999; margin-bottom: 20px;">FILTERS</div>
+
+          <div style="margin-bottom: 22px;">
+            <div style="color: #1c1a17; margin-bottom: 8px; font-weight: 500; font-size: 14px;">Year</div>
+            <div style="height: 4px; background: #ddd; border-radius: 2px; position: relative; margin: 0 2px;">
+              <div style="position: absolute; left: 18%; right: 30%; height: 100%; background: #8b1a1a; border-radius: 2px;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px; color: #999; margin-top: 6px;">
+              <span>1918</span><span>1934</span>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 22px;">
+            <div style="color: #1c1a17; margin-bottom: 10px; font-weight: 500; font-size: 14px;">Source layer</div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: #1c1a17; font-size: 13px;">
+              <div style="width: 11px; height: 11px; background: #8b1a1a; border-radius: 2px; flex-shrink: 0;"></div>
+              <span>Centralized press</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; color: #1c1a17; font-size: 13px;">
+              <div style="width: 11px; height: 11px; background: #1a6b8b; border-radius: 2px; flex-shrink: 0;"></div>
+              <span>Local / tabloids</span>
+            </div>
+          </div>
+
+          <div>
+            <div style="color: #1c1a17; margin-bottom: 10px; font-weight: 500; font-size: 14px;">Topic</div>
+            <div style="color: #1c1a17; margin-bottom: 6px; padding-left: 8px; border-left: 3px solid #8b1a1a; font-weight: 500; font-size: 13px;">Birth control</div>
+            <div style="color: #999; margin-bottom: 6px; padding-left: 11px; font-size: 13px;">Marriage</div>
+            <div style="color: #999; margin-bottom: 6px; padding-left: 11px; font-size: 13px;">Fertility</div>
+            <div style="color: #999; padding-left: 11px; font-size: 13px;">Women's work</div>
+          </div>
+        </div>
+
+        <div class="plat-center">
+          <div class="panel plat-map">
+            <div class="panel-title">Articles on birth control by city, 1918–1934</div>
+            <div class="panel-sub">Outer ring = centralized press &nbsp;·&nbsp; inner dot = local tabloids</div>
+            <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid meet">
+              <path d="M 70,38 Q 100,28 150,32 Q 200,28 240,48 Q 290,52 325,88 Q 345,118 330,158 Q 305,172 255,165 Q 195,160 150,155 Q 95,148 72,108 Q 62,68 70,38 Z" fill="#f0ece2" stroke="#c9c2ad" stroke-width="0.5"/>
+
+              <g style="animation-delay: 1.2s;"><circle class="map-dot-outer" cx="290" cy="115" r="16" fill="#8b1a1a" fill-opacity="0.72" style="animation-delay: 1.2s;"/></g>
+              <g style="animation-delay: 1.3s;"><circle class="map-dot-inner" cx="290" cy="115" r="7" fill="#1a6b8b" fill-opacity="0.9" style="animation-delay: 1.3s;"/></g>
+              <text x="290" y="142" font-size="11" text-anchor="middle" fill="#1c1a17" font-weight="500">Shanghai</text>
+
+              <g><circle class="map-dot-outer" cx="235" cy="55" r="10" fill="#8b1a1a" fill-opacity="0.72" style="animation-delay: 1.4s;"/></g>
+              <g><circle class="map-dot-inner" cx="235" cy="55" r="3" fill="#1a6b8b" fill-opacity="0.9" style="animation-delay: 1.5s;"/></g>
+              <text x="235" y="44" font-size="11" text-anchor="middle" fill="#1c1a17">Beijing</text>
+
+              <circle class="map-dot-outer" cx="252" cy="70" r="7" fill="#8b1a1a" fill-opacity="0.7" style="animation-delay: 1.6s;"/>
+              <text x="264" y="68" font-size="11" fill="#555">Tianjin</text>
+
+              <circle class="map-dot-outer" cx="268" cy="100" r="7" fill="#8b1a1a" fill-opacity="0.7" style="animation-delay: 1.7s;"/>
+              <circle class="map-dot-inner" cx="268" cy="100" r="2.5" fill="#1a6b8b" fill-opacity="0.9" style="animation-delay: 1.8s;"/>
+              <text x="263" y="90" font-size="11" fill="#555">Nanjing</text>
+
+              <circle class="map-dot-outer" cx="245" cy="165" r="8" fill="#8b1a1a" fill-opacity="0.7" style="animation-delay: 1.8s;"/>
+              <circle class="map-dot-inner" cx="245" cy="165" r="3" fill="#1a6b8b" fill-opacity="0.9" style="animation-delay: 1.9s;"/>
+              <text x="258" y="168" font-size="11" fill="#555">Guangzhou</text>
+
+              <circle class="map-dot-outer" cx="220" cy="118" r="6" fill="#8b1a1a" fill-opacity="0.65" style="animation-delay: 1.9s;"/>
+              <text x="210" y="121" font-size="11" fill="#555" text-anchor="end">Hankou</text>
+
+              <circle class="map-dot-outer" cx="150" cy="112" r="3" fill="#8b1a1a" fill-opacity="0.5" style="animation-delay: 2.0s;"/>
+              <text x="143" y="115" font-size="11" fill="#888" text-anchor="end">Chengdu</text>
+            </svg>
+          </div>
+
+          <div class="panel plat-chart">
+            <div class="panel-title">Share of women-topic articles, by source layer</div>
+            <svg viewBox="0 0 420 115" preserveAspectRatio="xMidYMid meet">
+              <g transform="translate(-8 0)">
+              <!-- gridlines -->
+              <line x1="48" y1="14" x2="400" y2="14" stroke="#eee" stroke-width="0.5"/>
+              <line x1="48" y1="30" x2="400" y2="30" stroke="#f5f5f5" stroke-width="0.5"/>
+              <line x1="48" y1="46" x2="400" y2="46" stroke="#eee" stroke-width="0.5"/>
+              <line x1="48" y1="62" x2="400" y2="62" stroke="#f5f5f5" stroke-width="0.5"/>
+              <line x1="48" y1="78" x2="400" y2="78" stroke="#eee" stroke-width="0.5"/>
+              <!-- x-axis -->
+              <line x1="48" y1="86" x2="400" y2="86" stroke="#ccc" stroke-width="0.5"/>
+              <!-- y-axis labels -->
+              <text x="44" y="17" font-size="9" fill="#aaa" text-anchor="end" font-family="Inter">30%</text>
+              <text x="44" y="49" font-size="9" fill="#aaa" text-anchor="end" font-family="Inter">20%</text>
+              <text x="44" y="81" font-size="9" fill="#aaa" text-anchor="end" font-family="Inter">10%</text>
+              <!-- x-axis year labels -->
+              <text x="60"  y="97" font-size="9" fill="#999" text-anchor="middle" font-family="Inter">1918</text>
+              <text x="103" y="97" font-size="9" fill="#999" text-anchor="middle" font-family="Inter">1920</text>
+              <text x="146" y="97" font-size="9" fill="#999" text-anchor="middle" font-family="Inter">1922</text>
+              <text x="188" y="97" font-size="9" fill="#999" text-anchor="middle" font-family="Inter">1924</text>
+              <text x="231" y="97" font-size="9" fill="#999" text-anchor="middle" font-family="Inter">1926</text>
+              <text x="274" y="97" font-size="9" fill="#999" text-anchor="middle" font-family="Inter">1928</text>
+              <text x="316" y="97" font-size="9" fill="#999" text-anchor="middle" font-family="Inter">1930</text>
+              <text x="359" y="97" font-size="9" fill="#999" text-anchor="middle" font-family="Inter">1932</text>
+              <text x="400" y="97" font-size="9" fill="#999" text-anchor="middle" font-family="Inter">1934</text>
+              <!-- x-axis ticks -->
+              <line x1="60"  y1="86" x2="60"  y2="88" stroke="#ccc" stroke-width="0.5"/>
+              <line x1="103" y1="86" x2="103" y2="88" stroke="#ccc" stroke-width="0.5"/>
+              <line x1="146" y1="86" x2="146" y2="88" stroke="#ccc" stroke-width="0.5"/>
+              <line x1="188" y1="86" x2="188" y2="88" stroke="#ccc" stroke-width="0.5"/>
+              <line x1="231" y1="86" x2="231" y2="88" stroke="#ccc" stroke-width="0.5"/>
+              <line x1="274" y1="86" x2="274" y2="88" stroke="#ccc" stroke-width="0.5"/>
+              <line x1="316" y1="86" x2="316" y2="88" stroke="#ccc" stroke-width="0.5"/>
+              <line x1="359" y1="86" x2="359" y2="88" stroke="#ccc" stroke-width="0.5"/>
+              <line x1="400" y1="86" x2="400" y2="88" stroke="#ccc" stroke-width="0.5"/>
+              <!-- 1931 event marker -->
+              <rect x="337" y="4" width="63" height="82" fill="#8b1a1a" fill-opacity="0.04"/>
+              <line x1="337" y1="4" x2="337" y2="86" stroke="#8b1a1a" stroke-width="0.8" stroke-opacity="0.5"/>
+              <text x="340" y="12" font-size="8" fill="#8b1a1a" font-family="Inter" font-weight="500" letter-spacing="0.5">1931 Civil Code ↓</text>
+              <!-- PRE-TREND: parallel lines, both gently declining (higher share = higher on chart) -->
+              <!-- Centralized press (solid) — pre-trend -->
+              <polyline class="chart-line" points="60,68 103,66 146,63 188,61 231,58 274,55 316,53" fill="none" stroke="#8b1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Local tabloids (dashed) — pre-trend, parallel to centralized -->
+              <polyline class="chart-line" points="60,74 103,72 146,69 188,67 231,64 274,61 316,59" fill="none" stroke="#1a6b8b" stroke-width="1.6" stroke-dasharray="4,3" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- POST-TREND: divergence after 1931 -->
+              <!-- Centralized press — continues similar slope -->
+              <polyline class="chart-line" points="316,53 359,50 400,48" fill="none" stroke="#8b1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Local tabloids — jumps up, diverges -->
+              <polyline class="chart-line" points="316,59 359,38 400,30" fill="none" stroke="#1a6b8b" stroke-width="1.6" stroke-dasharray="4,3" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- divergence annotation -->
+              <line x1="402" y1="48" x2="402" y2="30" stroke="#555" stroke-width="0.5" marker-start="url(#arr)" marker-end="url(#arr)"/>
+              <text x="408" y="41" font-size="8" fill="#555" font-family="Inter" font-style="italic">gap</text>
+              <!-- legend -->
+              <line x1="60" y1="108" x2="76" y2="108" stroke="#8b1a1a" stroke-width="1.5" stroke-linecap="round"/>
+              <text x="80" y="111" font-size="9" fill="#777" font-family="Inter">Centralized press</text>
+              <line x1="165" y1="108" x2="181" y2="108" stroke="#1a6b8b" stroke-width="1.5" stroke-dasharray="4,3" stroke-linecap="round"/>
+              <text x="185" y="111" font-size="9" fill="#777" font-family="Inter">Local tabloids</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="plat-preview">
+          <div class="prev-head">SELECTED SOURCE</div>
+          <div class="prev-card-img">
+            <img src="jingbao-page.png" alt="Jingbao tabloid page thumbnail"/>
+          </div>
+          <div class="prev-meta">
+            <div class="nm">Jingbao (Crystal) · 晶報</div>
+            <div class="sub">Shanghai tabloid · 1933</div>
+          </div>
+          <div class="prev-stats">
+            <div class="on">Local news · 1,686</div>
+            <div class="off">Poetry · 868</div>
+            <div class="off">Long stories · 790</div>
+          </div>
+          <div class="prev-btn">View original scan →</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== SLIDE 7: WHY US ============== -->
+  <section class="slide slide-team dark" data-slide="7">
+    <div class="team-content">
+      <div class="team-kicker r-1">WHY THIS TEAM</div>
+
+      <div class="equation">
+        <div class="eq-card r-2">
+          <div class="idx">01</div>
+          <div class="lbl">Rigorous academic<br/>training</div>
+          <div class="body">Causal inference, panel data, quantitative archives — the toolkit for linking narratives to measurable outcomes at scale.</div>
+        </div>
+        <div class="eq-op r-3">+</div>
+        <div class="eq-card r-3">
+          <div class="idx">02</div>
+          <div class="lbl">Native reading<br/>of Chinese sources</div>
+          <div class="body">We can actually read the tabloids, classical texts, and Republican-era print — a bar most historical-NLP projects never clear.</div>
+        </div>
+        <div class="eq-op r-4">+</div>
+        <div class="eq-card r-4">
+          <div class="idx">03</div>
+          <div class="lbl">Making decentralized<br/>sources a public good</div>
+          <div class="body">Most digitized local tabloids and household documents sit behind institutional paywalls or in closed collections. Nuwa opens them — creating a publicly accessible platform for sources that don't yet exist in any open library.</div>
+        </div>
+      </div>
+
+      <div class="team-result r-5">
+        Nuwa makes the women in the archive <span class="hl">audible</span>,<br/>
+        and the archive itself <span class="hl">accountable</span>.
+      </div>
+
+      <div class="team-names r-6">
+        <div>Wendy Yin<span class="aff">Stanford University</span></div>
+        <div>Baiyang Han<span class="aff">Stanford University</span></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="wordmark">NUWA &nbsp;·&nbsp; 女媧</div>
+<div class="counter"><span id="current">01</span> &nbsp;/&nbsp; 07</div>
+<div class="nav-dots" id="dots"></div>
+<div class="hint" id="hint">← → to navigate &nbsp;·&nbsp; R to replay &nbsp;·&nbsp; F for fullscreen</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  const currentEl = document.getElementById('current');
+  const dotsEl = document.getElementById('dots');
+  const hintEl = document.getElementById('hint');
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(d);
+  });
+  const dots = document.querySelectorAll('.dot');
+
+  function goTo(i) {
+    if (i < 0 || i >= total || i === current) return;
+    slides[current].classList.remove('active');
+    slides[i].classList.add('active');
+    dots[current].classList.remove('active');
+    dots[i].classList.add('active');
+    current = i;
+    currentEl.textContent = String(i + 1).padStart(2, '0');
+  }
+
+  function replay() {
+    const s = slides[current];
+    s.classList.remove('active');
+    // Force reflow so animations restart
+    void s.offsetWidth;
+    s.classList.add('active');
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      goTo(current - 1);
+    } else if (e.key === 'r' || e.key === 'R') {
+      replay();
+    } else if (e.key === 'f' || e.key === 'F') {
+      toggleFullscreen();
+    } else if (e.key === 'Home') {
+      goTo(0);
+    } else if (e.key === 'End') {
+      goTo(total - 1);
+    } else if (/^[1-9]$/.test(e.key)) {
+      const idx = parseInt(e.key) - 1;
+      if (idx < total) goTo(idx);
+    }
+  });
+
+  // Click-to-advance on slide area (not on nav chrome)
+  document.getElementById('deck').addEventListener('click', (e) => {
+    if (e.target.closest('.dot, .wordmark, .counter, .hint, a, button')) return;
+    goTo(current + 1);
+  });
+
+  // Fade hint after a few seconds
+  setTimeout(() => { hintEl.style.opacity = '0'; }, 6000);
+  document.addEventListener('mousemove', () => {
+    hintEl.style.opacity = '0.45';
+    clearTimeout(window._hintTimer);
+    window._hintTimer = setTimeout(() => { hintEl.style.opacity = '0'; }, 3000);
+  });
+</script>
+
+</body>
+</html>
