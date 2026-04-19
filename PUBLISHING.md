@@ -3,6 +3,7 @@
 This folder is ready to deploy as a static website.
 
 Files:
+- `nuwa_pitch_deck_v1.html`: the published deck file
 - `nuwa_pitch_deck.html`: the original local deck file
 - `index.html`: the website entry point for static hosts
 
